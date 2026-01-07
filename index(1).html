@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Apex Evo</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Orbitron:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            overflow: hidden;
+            background: #0a0a0f;
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            touch-action: none;
+            color: white;
+        }
+
+        body.en {
+            direction: ltr;
+            font-family: 'Orbitron', 'Segoe UI', sans-serif;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        /* ========== MAIN MENU ========== */
+        #mainMenu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        #mainMenu::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background:
+                radial-gradient(circle at 20% 30%, rgba(239, 68, 68, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(168, 85, 247, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.05) 0%, transparent 60%);
+            animation: pulse-bg 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse-bg {
+
+            0%,
+            100% {
+                opacity: 0.5;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .menu-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 500px;
+            padding: 20px;
+        }
+
+        .game-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ef4444 0%, #f97316 50%, #fbbf24 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 60px rgba(239, 68, 68, 0.5);
+            margin-bottom: 10px;
+            letter-spacing: 3px;
+            animation: glow-text 3s ease-in-out infinite;
+        }
+
+        @keyframes glow-text {
+
+            0%,
+            100% {
+                filter: drop-shadow(0 0 20px rgba(239, 68, 68, 0.5));
+            }
+
+            50% {
+                filter: drop-shadow(0 0 40px rgba(239, 68, 68, 0.8));
+            }
+        }
+
+        .game-tagline {
+            font-size: 1.1rem;
+            color: #9ca3af;
+            margin-bottom: 50px;
+            letter-spacing: 2px;
+        }
+
+        .menu-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .menu-btn {
+            padding: 18px 50px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            font-family: inherit;
+            min-width: 300px;
+        }
+
+        .menu-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .menu-btn:hover::before {
+            left: 100%;
+        }
+
+        .menu-btn.primary {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(239, 68, 68, 0.4);
+        }
+
+        .menu-btn.primary:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 15px 40px rgba(239, 68, 68, 0.6);
+        }
+
+        .menu-btn.secondary {
+            background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+            color: #9ca3af;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .menu-btn.secondary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            background: linear-gradient(135deg, #4b5563 0%, #374151 100%);
+            color: white;
+        }
+
+        .menu-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .menu-btn.settings-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+        }
+
+        .menu-btn.settings-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(99, 102, 241, 0.5);
+        }
+
+        .menu-btn.exit-btn {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            color: #9ca3af;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .menu-btn.exit-btn:hover {
+            background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+            color: #ef4444;
+        }
+
+        .disabled-note {
+            font-size: 0.85rem;
+            color: #fbbf24;
+            margin-top: -10px;
+            margin-bottom: 5px;
+            font-style: italic;
+        }
+
+        .version-info {
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 0.9rem;
+            margin-top: 40px;
+        }
+
+        /* ========== SETTINGS PANEL ========== */
+        #settingsPanel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1100;
+            backdrop-filter: blur(10px);
+        }
+
+        /* ========== MULTIPLAYER PANEL ========== */
+        #multiplayerPanel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1100;
+            backdrop-filter: blur(10px);
+        }
+
+        .settings-container {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            padding: 40px;
+            border-radius: 25px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .settings-title {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .setting-group {
+            margin-bottom: 20px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .setting-label {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .setting-label .icon {
+            font-size: 1.4rem;
+        }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .volume-slider {
+            flex: 1;
+            height: 8px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+            transition: transform 0.2s;
+        }
+
+        .volume-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .volume-value {
+            min-width: 50px;
+            text-align: center;
+            font-weight: 600;
+            color: #10b981;
+        }
+
+        .option-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .option-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #9ca3af;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .option-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .option-btn.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            border-color: #3b82f6;
+            color: white;
+            box-shadow: 0 5px 20px rgba(59, 130, 246, 0.4);
+        }
+
+        .settings-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .settings-actions button {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .save-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.5);
+        }
+
+        .cancel-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #9ca3af;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .cancel-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+        }
+
+        /* ========== GAME UI ========== */
+        #gameContainer {
+            display: none;
+        }
+
+        #ui {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .stats-box {
+            background: rgba(0, 0, 0, 0.7);
+            padding: 12px 20px;
+            border-radius: 15px;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .xp-container {
+            width: 250px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .xp-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            width: 0%;
+            transition: width 0.3s ease-out;
+            border-radius: 5px;
+        }
+
+        .evo-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #fbbf24;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .evo-tier {
+            font-size: 0.85rem;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #controlsUI {
+            pointer-events: auto;
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: none;
+            /* Shown based on settings */
+        }
+
+        .joystick-container {
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            position: relative;
+            backdrop-filter: blur(5px);
+            touch-action: none;
+        }
+
+        .joystick-knob {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+        }
+
+        .game-buttons {
+            pointer-events: auto;
+            display: flex;
+            gap: 15px;
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+        }
+
+        .game-icon-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-icon-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.1);
+        }
+
+        #gameOver {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            pointer-events: auto;
+            z-index: 100;
+            color: white;
+            backdrop-filter: blur(5px);
+        }
+
+        #gameOver h1 {
+            font-size: 4rem;
+            margin: 0;
+            color: #ef4444;
+            text-shadow: 0 0 30px rgba(239, 68, 68, 0.5);
+        }
+
+        .killer-info {
+            font-size: 1.2rem;
+            color: #9ca3af;
+            margin-bottom: 2rem;
+        }
+
+        .game-over-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .respawn-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .respawn-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(16, 185, 129, 0.5);
+        }
+
+        .back-menu-btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .back-menu-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ========== ANIMATIONS ========== */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .menu-content {
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .game-logo {
+                font-size: 3rem;
+            }
+
+            .menu-btn {
+                min-width: 280px;
+                padding: 15px 30px;
+                font-size: 1.1rem;
+            }
+
+            .xp-container {
+                width: 180px;
+            }
+
+            .settings-container {
+                padding: 25px;
+            }
+
+            /* On mobile, joystick is usually preferred, but we let user choose. 
+               We can auto-enable joystick if needed in JS. */
+        }
+    </style>
+</head>
+
+<body>
+    <!-- ========== MAIN MENU ========== -->
+    <div id="mainMenu">
+        <div class="menu-content">
+            <h1 class="game-logo">APEX EVO</h1>
+            <p class="game-tagline" data-ar="تطور • تكيف • سيطر" data-en="EVOLVE • ADAPT • DOMINATE">تطور • تكيف • سيطر
+            </p>
+
+            <div class="menu-buttons">
+                <button id="singlePlayerBtn" class="menu-btn primary" data-ar="🎮 اللعب الفردي"
+                    data-en="🎮 Single Player">🎮 اللعب الفردي</button>
+                <button id="multiPlayerBtn" class="menu-btn secondary" data-ar="🌐 اللعب الجماعي"
+                    data-en="🌐 Multiplayer">🌐 اللعب الجماعي</button>
+                <button id="settingsBtn" class="menu-btn settings-btn" data-ar="⚙️ الإعدادات" data-en="⚙️ Settings">⚙️
+                    الإعدادات</button>
+                <button id="exitBtn" class="menu-btn exit-btn" data-ar="🚪 خروج" data-en="🚪 Exit">🚪 خروج</button>
+            </div>
+
+            <p class="version-info">v2.0.0 • © 2024 Apex Evo</p>
+        </div>
+    </div>
+
+    <!-- ========== SETTINGS PANEL ========== -->
+    <div id="settingsPanel">
+        <div class="settings-container">
+            <h2 class="settings-title" data-ar="⚙️ الإعدادات" data-en="⚙️ Settings">⚙️ الإعدادات</h2>
+
+            <div class="setting-group">
+                <div class="setting-label">
+                    <span class="icon">🔊</span>
+                    <span data-ar="مستوى الصوت" data-en="Sound Volume">مستوى الصوت</span>
+                </div>
+                <div class="volume-control">
+                    <input type="range" min="0" max="100" value="70" class="volume-slider" id="volumeSlider">
+                    <span class="volume-value" id="volumeValue">70%</span>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <div class="setting-label">
+                    <span class="icon">🎮</span>
+                    <span data-ar="التحكم" data-en="Controls">التحكم</span>
+                </div>
+                <div class="option-buttons">
+                    <button class="option-btn" id="ctrlMouse" data-ar="فأرة" data-en="Mouse">فأرة</button>
+                    <button class="option-btn" id="ctrlJoystick" data-ar="عصا تحكم" data-en="Joystick">عصا تحكم</button>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <div class="setting-label">
+                    <span class="icon">🌍</span>
+                    <span data-ar="اللغة" data-en="Language">اللغة</span>
+                </div>
+                <div class="option-buttons">
+                    <button id="arabicLang" class="option-btn active">🇸🇦 العربية</button>
+                    <button id="englishLang" class="option-btn">🇬🇧 English</button>
+                </div>
+            </div>
+
+            <div class="settings-actions">
+                <button id="saveSettingsBtn" class="save-btn" data-ar="💾 حفظ" data-en="💾 Save">💾 حفظ</button>
+                <button id="cancelSettingsBtn" class="cancel-btn" data-ar="❌ إلغاء" data-en="❌ Cancel">❌ إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== MULTIPLAYER PANEL ========== -->
+    <div id="multiplayerPanel">
+        <div class="settings-container" style="max-width:550px;">
+            <h2 class="settings-title"
+                style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); -webkit-background-clip: text; background-clip: text;"
+                data-ar="🌐 اللعب الجماعي" data-en="🌐 Multiplayer">🌐 اللعب الجماعي</h2>
+
+            <div class="setting-group">
+                <div class="setting-label">
+                    <span class="icon">👤</span>
+                    <span data-ar="اسم اللاعب" data-en="Player Name">اسم اللاعب</span>
+                </div>
+                <input type="text" id="playerNameInput" placeholder="أدخل اسمك..."
+                    style="width:100%; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(0,0,0,0.3); color:white; font-size:1rem; font-family:inherit;">
+            </div>
+
+            <div class="setting-group">
+                <div class="setting-label">
+                    <span class="icon">🔗</span>
+                    <span data-ar="نوع الاتصال" data-en="Connection Type">نوع الاتصال</span>
+                </div>
+                <div class="option-buttons">
+                    <button class="option-btn active" id="lanModeBtn">🏠 LAN</button>
+                    <button class="option-btn" id="onlineModeBtn">🌐 Online</button>
+                </div>
+            </div>
+
+            <div class="setting-group" id="serverAddressGroup">
+                <div class="setting-label">
+                    <span class="icon">📡</span>
+                    <span data-ar="عنوان الخادم" data-en="Server Address">عنوان الخادم</span>
+                </div>
+                <input type="text" id="serverAddressInput" placeholder="apex-evo-server.onrender.com"
+                    value="localhost:3000"
+                    style="width:100%; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.2); background:rgba(0,0,0,0.3); color:white; font-size:1rem; font-family:inherit;">
+                <div style="display:flex; gap:8px; margin-top:8px;">
+                    <button onclick="document.getElementById('serverAddressInput').value='localhost:3000'"
+                        style="flex:1; padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background:rgba(0,0,0,0.3); color:#9ca3af; cursor:pointer; font-size:0.8rem;">🏠
+                        Local</button>
+                    <button onclick="document.getElementById('serverAddressInput').value='apex-evo-server.onrender.com'"
+                        style="flex:1; padding:8px; border-radius:8px; border:1px solid rgba(16,185,129,0.5); background:rgba(16,185,129,0.2); color:#10b981; cursor:pointer; font-size:0.8rem;">🌐
+                        Online</button>
+                </div>
+            </div>
+
+            <div id="connectionStatus"
+                style="display:none; padding:15px; border-radius:10px; margin-bottom:15px; text-align:center;"></div>
+
+            <div id="roomControls">
+                <!-- Quick Play Button -->
+                <button id="quickPlayBtn" class="save-btn"
+                    style="width:100%; margin-bottom:15px; padding:18px; font-size:1.2rem; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);"
+                    data-ar="⚡ لعب سريع" data-en="⚡ Quick Play">⚡ لعب سريع</button>
+                <p style="text-align:center; color:#9ca3af; font-size:0.85rem; margin-bottom:15px;"
+                    data-ar="أو اختر يدوياً:" data-en="Or choose manually:">أو اختر يدوياً:</p>
+
+                <div class="settings-actions">
+                    <button id="createRoomBtn" class="save-btn"
+                        style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);" data-ar="🎮 إنشاء غرفة"
+                        data-en="🎮 Create Room">🎮 إنشاء غرفة</button>
+                    <button id="joinRoomBtn" class="save-btn"
+                        style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);" data-ar="🚪 الانضمام"
+                        data-en="🚪 Join Room">🚪 الانضمام</button>
+                </div>
+            </div>
+
+            <div id="roomsList" style="display:none; margin-top:20px;">
+                <div class="setting-label">
+                    <span class="icon">📋</span>
+                    <span data-ar="الغرف المتاحة" data-en="Available Rooms">الغرف المتاحة</span>
+                </div>
+                <div id="roomsListContent" style="max-height:200px; overflow-y:auto;"></div>
+            </div>
+
+            <div id="lobbyInfo"
+                style="display:none; margin-top:20px; padding:20px; background:rgba(0,0,0,0.3); border-radius:15px;">
+                <h3 style="color:#10b981; margin-bottom:15px;" data-ar="🎮 في الغرفة" data-en="🎮 In Room">🎮 في الغرفة
+                </h3>
+                <div id="roomIdDisplay" style="margin-bottom:10px;"></div>
+                <div id="playersList" style="margin-bottom:15px;"></div>
+                <button id="startGameBtn" class="save-btn"
+                    style="width:100%; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);"
+                    data-ar="🚀 ابدأ اللعبة" data-en="🚀 Start Game">🚀 ابدأ اللعبة</button>
+            </div>
+
+            <div class="settings-actions" style="margin-top:20px;">
+                <button id="backFromMultiplayer" class="cancel-btn" data-ar="🔙 رجوع" data-en="🔙 Back">🔙 رجوع</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========== GAME CONTAINER ========== -->
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+
+        <div id="ui">
+            <div class="hud-top">
+                <div class="stats-box">
+                    <div class="evo-tier" data-ar="المرحلة الحالية" data-en="Current Evolution">المرحلة الحالية</div>
+                    <div class="evo-name" id="tierName">🦠 Microbe</div>
+                </div>
+
+                <div class="stats-box">
+                    <div data-ar="تقدم التطور" data-en="Evolution Progress">تقدم التطور</div>
+                    <div class="xp-container">
+                        <div class="xp-bar" id="xpBar"></div>
+                    </div>
+                    <div style="text-align:right; font-size:0.8rem; margin-top:5px;" id="xpText">0 / 100 XP</div>
+                </div>
+            </div>
+
+            <div id="controlsUI">
+                <div class="joystick-container" id="joystickZone">
+                    <div class="joystick-knob" id="joystickKnob"></div>
+                </div>
+            </div>
+
+            <div class="game-buttons">
+                <button class="game-icon-btn" id="fullscreenBtn" title="Fullscreen">⛶</button>
+                <button class="game-icon-btn" id="backToMenuInGame" title="Menu">🏠</button>
+            </div>
+        </div>
+
+        <div id="gameOver">
+            <h1 data-ar="💀 لقد مت!" data-en="YOU DIED">💀 لقد مت!</h1>
+            <div class="killer-info">
+                <span data-ar="أكلك" data-en="Eaten by a">أكلك</span>
+                <span id="killerName" style="color:#ef4444; font-weight:bold;">Titan</span>
+            </div>
+            <div class="stats-box" style="margin-bottom:2rem; text-align: center;">
+                <div><span data-ar="المرحلة النهائية:" data-en="Final Stage:">المرحلة النهائية:</span> <span
+                        id="finalStage" style="color:#fbbf24">Microbe</span></div>
+                <div><span data-ar="النقاط:" data-en="Score:">النقاط:</span> <span id="finalScore">0</span></div>
+            </div>
+            <div class="game-over-buttons">
+                <button class="respawn-btn" id="respawnBtn" data-ar="🔄 إعادة اللعب" data-en="🔄 Respawn">🔄 إعادة
+                    اللعب</button>
+                <button class="back-menu-btn" id="backMenuBtn" data-ar="🏠 القائمة الرئيسية" data-en="🏠 Main Menu">🏠
+                    القائمة الرئيسية</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Socket.io CDN for Multiplayer -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
+    <script>
+        // === SOUND MANAGER ===
+        const SoundManager = {
+            ctx: null,
+            volume: 0.7,
+
+            init: function () {
+                try {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                } catch (e) {
+                    console.log('Web Audio API not supported');
+                }
+            },
+
+            playTone: function (freq, type, duration, volMod = 1) {
+                if (!this.ctx || this.volume <= 0) return;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+
+                const finalVol = this.volume * volMod * 0.1;
+                gain.gain.setValueAtTime(finalVol, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.ctx.currentTime + duration);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration);
+            },
+
+            playEat: function () {
+                // High blip
+                this.playTone(600 + Math.random() * 200, 'sine', 0.1);
+            },
+
+            playLevelUp: function () {
+                // Ascending chime
+                setTimeout(() => this.playTone(400, 'sine', 0.2, 2), 0);
+                setTimeout(() => this.playTone(600, 'sine', 0.2, 2), 100);
+                setTimeout(() => this.playTone(800, 'sine', 0.4, 2), 200);
+            },
+
+            playDie: function () {
+                // Low descend
+                if (!this.ctx) return;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.frequency.setValueAtTime(200, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(50, this.ctx.currentTime + 0.5);
+                gain.gain.setValueAtTime(this.volume * 0.2, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, this.ctx.currentTime + 0.5);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + 0.5);
+            },
+
+            playClick: function () {
+                this.playTone(800, 'square', 0.05, 0.5);
+            }
+        };
+
+        // === GAME SETTINGS ===
+        let gameSettings = {
+            volume: 70,
+            language: 'ar',
+            controlMode: 'mouse' // 'mouse' or 'joystick'
+        };
+
+        // Load settings from localStorage
+        function loadSettings() {
+            const saved = localStorage.getItem('apexEvoSettings');
+            if (saved) {
+                try {
+                    gameSettings = { ...gameSettings, ...JSON.parse(saved) };
+                } catch (e) {
+                    console.log('Error loading settings');
+                }
+            }
+            SoundManager.volume = gameSettings.volume / 100;
+            applySettings();
+        }
+
+        // Save settings to localStorage
+        function saveSettings() {
+            localStorage.setItem('apexEvoSettings', JSON.stringify(gameSettings));
+            SoundManager.volume = gameSettings.volume / 100;
+        }
+
+        // Apply settings to UI
+        function applySettings() {
+            // Volume
+            document.getElementById('volumeSlider').value = gameSettings.volume;
+            document.getElementById('volumeValue').textContent = gameSettings.volume + '%';
+
+            // Language
+            if (gameSettings.language === 'en') {
+                document.body.classList.add('en');
+                document.documentElement.lang = 'en';
+                document.documentElement.dir = 'ltr';
+                document.getElementById('englishLang').classList.add('active');
+                document.getElementById('arabicLang').classList.remove('active');
+            } else {
+                document.body.classList.remove('en');
+                document.documentElement.lang = 'ar';
+                document.documentElement.dir = 'rtl';
+                document.getElementById('arabicLang').classList.add('active');
+                document.getElementById('englishLang').classList.remove('active');
+            }
+
+            // Controls
+            if (gameSettings.controlMode === 'joystick') {
+                document.getElementById('ctrlJoystick').classList.add('active');
+                document.getElementById('ctrlMouse').classList.remove('active');
+                document.getElementById('controlsUI').style.display = 'block';
+            } else {
+                document.getElementById('ctrlMouse').classList.add('active');
+                document.getElementById('ctrlJoystick').classList.remove('active');
+                document.getElementById('controlsUI').style.display = 'none';
+            }
+
+            updateAllTexts();
+        }
+
+        // Update all translatable texts
+        function updateAllTexts() {
+            const lang = gameSettings.language;
+            document.querySelectorAll('[data-ar][data-en]').forEach(el => {
+                el.textContent = el.getAttribute('data-' + lang);
+            });
+        }
+
+        // === GAME CONFIGURATION ===
+        const TIERS = [
+            { id: 0, name: "Microbe", nameAr: "ميكروب", emoji: "🦠", radius: 15, speed: 250, xpReq: 100, foodValue: 20 },
+            { id: 1, name: "Insect", nameAr: "حشرة", emoji: "🪲", radius: 25, speed: 220, xpReq: 300, foodValue: 50 },
+            { id: 2, name: "Hunter", nameAr: "صياد", emoji: "🦊", radius: 40, speed: 200, xpReq: 800, foodValue: 150 },
+            { id: 3, name: "Beast", nameAr: "وحش", emoji: "🦁", radius: 60, speed: 180, xpReq: 2000, foodValue: 400 },
+            { id: 4, name: "Titan", nameAr: "عملاق", emoji: "🦖", radius: 100, speed: 150, xpReq: Infinity, foodValue: 1000 }
+        ];
+
+        const FOOD_TYPES = [
+            { id: 'orb', emoji: '🔹', radius: 5, xp: 10 },
+            { id: 'star', emoji: '⭐', radius: 8, xp: 25 },
+        ];
+
+        const MAP_SIZE = 4000;
+
+        // === STATE ===
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let gameActive = false;
+        let lastTime = 0;
+
+        let player = {
+            x: 0, y: 0,
+            tierIdx: 0,
+            xp: 0,
+            score: 0,
+            vx: 0, vy: 0,
+            hidden: false
+        };
+
+        let entities = [];
+        let particles = [];
+        let blackHoles = [];
+        let bushes = [];
+        let camera = { x: 0, y: 0, zoom: 1 };
+
+        // Input
+        let mouseX = 0, mouseY = 0;
+        let joystick = { active: false, dx: 0, dy: 0 };
+
+        // === ENGINE ===
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        function startGame() {
+            // Init Sound if not already
+            if (SoundManager.ctx === null) SoundManager.init();
+
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            document.getElementById('gameOver').style.display = 'none';
+
+            player = {
+                x: MAP_SIZE / 2, y: MAP_SIZE / 2,
+                tierIdx: 0, xp: 0, score: 0,
+                vx: 0, vy: 0, hidden: false
+            };
+            entities = [];
+            particles = [];
+            blackHoles = [];
+            bushes = [];
+
+            // Spawn Food
+            for (let i = 0; i < 300; i++) spawnFood();
+
+            // Spawn Bots
+            for (let i = 0; i < 40; i++) spawnBot();
+
+            // Spawn Environment
+            for (let i = 0; i < 10; i++) {
+                blackHoles.push({
+                    x: Math.random() * MAP_SIZE,
+                    y: Math.random() * MAP_SIZE,
+                    radius: 50
+                });
+            }
+            for (let i = 0; i < 20; i++) {
+                bushes.push({
+                    x: Math.random() * MAP_SIZE,
+                    y: Math.random() * MAP_SIZE,
+                    radius: 80 + Math.random() * 50
+                });
+            }
+
+            // Adjust Layout based on settings
+            applySettings();
+
+            updateGameUI();
+            gameActive = true;
+            lastTime = performance.now();
+            requestAnimationFrame(loop);
+        }
+
+        function backToMenu() {
+            gameActive = false;
+            document.getElementById('gameContainer').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'flex';
+        }
+
+        function spawnFood() {
+            let type = FOOD_TYPES[Math.random() > 0.8 ? 1 : 0];
+            entities.push({
+                type: 'food',
+                foodType: type,
+                x: Math.random() * MAP_SIZE,
+                y: Math.random() * MAP_SIZE,
+                radius: type.radius,
+                emoji: type.emoji,
+                xp: type.xp
+            });
+        }
+
+        function spawnBot() {
+            let tierIdx = 0;
+            let r = Math.random();
+            if (r > 0.95) tierIdx = 4;
+            else if (r > 0.85) tierIdx = 3;
+            else if (r > 0.7) tierIdx = 2;
+            else if (r > 0.4) tierIdx = 1;
+
+            let def = TIERS[tierIdx];
+            entities.push({
+                type: 'bot',
+                tierIdx: tierIdx,
+                x: Math.random() * MAP_SIZE,
+                y: Math.random() * MAP_SIZE,
+                radius: def.radius,
+                emoji: def.emoji,
+                xpValue: def.foodValue,
+                targetX: Math.random() * MAP_SIZE,
+                targetY: Math.random() * MAP_SIZE,
+                timer: 0,
+                hidden: false
+            });
+        }
+
+        // === LOGIC ===
+        function update(dt) {
+            if (!gameActive) return;
+
+            // Player Level Up
+            let currentTier = TIERS[player.tierIdx];
+            if (player.xp >= currentTier.xpReq && player.tierIdx < TIERS.length - 1) {
+                player.tierIdx++;
+                player.xp = 0;
+                SoundManager.playLevelUp();
+                createParticles(player.x, player.y, '#ffffff', 50);
+                updateGameUI();
+            }
+
+            // Player Movement Logic
+            let speed = currentTier.speed;
+
+            if (gameSettings.controlMode === 'joystick' && joystick.active) {
+                player.vx = joystick.dx * speed;
+                player.vy = joystick.dy * speed;
+            } else if (gameSettings.controlMode === 'mouse') {
+                let dx = mouseX - width / 2;
+                let dy = mouseY - height / 2;
+                let dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist > 10) {
+                    player.vx = (dx / dist) * speed;
+                    player.vy = (dy / dist) * speed;
+                } else {
+                    player.vx = 0; player.vy = 0;
+                }
+            } else {
+                player.vx = 0; player.vy = 0;
+            }
+
+            player.x += player.vx * dt;
+            player.y += player.vy * dt;
+
+            // Boundaries
+            player.x = Math.max(0, Math.min(MAP_SIZE, player.x));
+            player.y = Math.max(0, Math.min(MAP_SIZE, player.y));
+
+            // Bush Logic (Player)
+            player.hidden = false;
+            for (let bush of bushes) {
+                let d = Math.hypot(player.x - bush.x, player.y - bush.y);
+                if (d < bush.radius) player.hidden = true;
+            }
+
+            // Black Hole Logic (Player)
+            for (let bh of blackHoles) {
+                let d = Math.hypot(player.x - bh.x, player.y - bh.y);
+                if (d < bh.radius * 0.5) {
+                    player.x = Math.random() * MAP_SIZE;
+                    player.y = Math.random() * MAP_SIZE;
+                    createParticles(player.x, player.y, '#a855f7', 30);
+                }
+            }
+
+            // Camera
+            let targetZoom = 1.5 - (player.tierIdx * 0.2);
+            camera.zoom += (targetZoom - camera.zoom) * 0.1;
+            camera.x = player.x;
+            camera.y = player.y;
+
+            // Entity Updates
+            for (let i = entities.length - 1; i >= 0; i--) {
+                let e = entities[i];
+
+                // Bot AI
+                if (e.type === 'bot') {
+                    // Bush Check
+                    e.hidden = false;
+                    for (let bush of bushes) {
+                        if (Math.hypot(e.x - bush.x, e.y - bush.y) < bush.radius) e.hidden = true;
+                    }
+
+                    e.timer -= dt;
+                    if (e.timer <= 0) {
+                        e.targetX = Math.random() * MAP_SIZE;
+                        e.targetY = Math.random() * MAP_SIZE;
+                        e.timer = 2 + Math.random() * 3;
+                    }
+
+                    let bdx = e.targetX - e.x;
+                    let bdy = e.targetY - e.y;
+                    let bd = Math.sqrt(bdx * bdx + bdy * bdy);
+                    let bSpeed = TIERS[e.tierIdx].speed * 0.8;
+
+                    if (bd > 10) {
+                        e.x += (bdx / bd) * bSpeed * dt;
+                        e.y += (bdy / bd) * bSpeed * dt;
+                    }
+
+                    // Boundary Collision for Bots
+                    let hitWall = false;
+                    if (e.x < e.radius) { e.x = e.radius; hitWall = true; }
+                    if (e.x > MAP_SIZE - e.radius) { e.x = MAP_SIZE - e.radius; hitWall = true; }
+                    if (e.y < e.radius) { e.y = e.radius; hitWall = true; }
+                    if (e.y > MAP_SIZE - e.radius) { e.y = MAP_SIZE - e.radius; hitWall = true; }
+
+                    if (hitWall) {
+                        e.targetX = MAP_SIZE / 2 + (Math.random() - 0.5) * MAP_SIZE / 2;
+                        e.targetY = MAP_SIZE / 2 + (Math.random() - 0.5) * MAP_SIZE / 2;
+                        e.timer = 2.0;
+                    }
+
+                    // Chase/Flee Player
+                    let pdx = player.x - e.x;
+                    let pdy = player.y - e.y;
+                    let pdist = Math.sqrt(pdx * pdx + pdy * pdy);
+
+                    if (pdist < 400 && !player.hidden) {
+                        if (player.tierIdx > e.tierIdx) {
+                            e.targetX = e.x - pdx; e.targetY = e.y - pdy; e.timer = 0.5;
+                        } else if (player.tierIdx < e.tierIdx) {
+                            e.targetX = player.x; e.targetY = player.y; e.timer = 0.5;
+                        }
+                    }
+
+                    // Bot vs Bot Logic
+                    for (let j = 0; j < entities.length; j++) {
+                        if (i === j) continue;
+                        let other = entities[j];
+                        if (other.type !== 'bot' || other.hidden) continue;
+
+                        let odist = Math.hypot(e.x - other.x, e.y - other.y);
+                        if (odist < 300) {
+                            if (other.tierIdx < e.tierIdx) {
+                                e.targetX = other.x; e.targetY = other.y; e.timer = 0.5;
+                            } else if (other.tierIdx > e.tierIdx) {
+                                e.targetX = e.x - (other.x - e.x); e.targetY = e.y - (other.y - e.y); e.timer = 0.5;
+                            }
+                        }
+                    }
+                }
+
+                // Player vs Entity Collision
+                let cdx = player.x - e.x;
+                let cdy = player.y - e.y;
+                let cdist = Math.sqrt(cdx * cdx + cdy * cdy);
+                let radii = (TIERS[player.tierIdx].radius + e.radius);
+
+                if (cdist < radii * 0.8) {
+                    if (e.type === 'food') {
+                        SoundManager.playEat();
+                        player.xp += e.xp; player.score += e.xp;
+                        createParticles(e.x, e.y, '#ffff00', 3);
+                        entities.splice(i, 1); spawnFood(); updateGameUI(); continue;
+                    } else if (e.type === 'bot' && !e.hidden) {
+                        if (player.tierIdx > e.tierIdx) {
+                            SoundManager.playEat();
+                            player.xp += e.xpValue; player.score += e.xpValue;
+                            createParticles(e.x, e.y, '#ff0000', 15);
+                            entities.splice(i, 1); spawnBot(); updateGameUI(); continue;
+                        } else if (player.tierIdx < e.tierIdx) {
+                            die(TIERS[e.tierIdx]); return;
+                        }
+                    }
+                }
+
+                // Bot vs Bot Collision
+                if (e.type === 'bot') {
+                    for (let j = i - 1; j >= 0; j--) {
+                        let other = entities[j];
+                        if (!other) continue;
+                        let odist = Math.hypot(e.x - other.x, e.y - other.y);
+
+                        if (odist < (e.radius + other.radius) * 0.8) {
+                            if (other.type === 'food') {
+                                entities.splice(j, 1); spawnFood();
+                                if (j < i) i--;
+                            } else if (other.type === 'bot' && !other.hidden && !e.hidden) {
+                                if (e.tierIdx > other.tierIdx) {
+                                    entities.splice(j, 1); spawnBot(); createParticles(other.x, other.y, '#ff0000', 10);
+                                    if (j < i) i--;
+                                } else if (e.tierIdx < other.tierIdx) {
+                                    entities.splice(i, 1); spawnBot(); createParticles(e.x, e.y, '#ff0000', 10);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Particles Update
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.life -= dt * 2;
+                p.x += p.vx * dt * 60;
+                p.y += p.vy * dt * 60;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+        }
+
+        function createParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x, y: y,
+                    vx: (Math.random() - 0.5) * 10, vy: (Math.random() - 0.5) * 10,
+                    life: 1.0, color: color
+                });
+            }
+        }
+
+        function die(killerTier) {
+            SoundManager.playDie();
+            gameActive = false;
+            document.getElementById('gameOver').style.display = 'flex';
+
+            const killerName = gameSettings.language === 'ar' ? killerTier.nameAr : killerTier.name;
+            document.getElementById('killerName').textContent = killerTier.emoji + ' ' + killerName;
+
+            const playerTier = TIERS[player.tierIdx];
+            const stageName = gameSettings.language === 'ar' ? playerTier.nameAr : playerTier.name;
+            document.getElementById('finalStage').textContent = playerTier.emoji + ' ' + stageName;
+            document.getElementById('finalScore').textContent = player.score;
+        }
+
+        function updateGameUI() {
+            let tier = TIERS[player.tierIdx];
+            const tierName = gameSettings.language === 'ar' ? tier.nameAr : tier.name;
+            document.getElementById('tierName').textContent = tier.emoji + ' ' + tierName;
+
+            let xpPct = (player.xp / tier.xpReq) * 100;
+            if (tier.xpReq === Infinity) xpPct = 100;
+            document.getElementById('xpBar').style.width = xpPct + '%';
+
+            if (tier.xpReq === Infinity) {
+                document.getElementById('xpText').textContent = gameSettings.language === 'ar' ? 'المستوى الأقصى' : 'MAX LEVEL';
+            } else {
+                document.getElementById('xpText').textContent = `${Math.floor(player.xp)} / ${tier.xpReq} XP`;
+            }
+        }
+
+        // === RENDERING ===
+        function draw() {
+            // Background
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.save();
+            ctx.translate(width / 2, height / 2);
+            ctx.scale(camera.zoom, camera.zoom);
+            ctx.translate(-camera.x, -camera.y);
+
+            // Grid
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0; x <= MAP_SIZE; x += 100) { ctx.moveTo(x, 0); ctx.lineTo(x, MAP_SIZE); }
+            for (let y = 0; y <= MAP_SIZE; y += 100) { ctx.moveTo(0, y); ctx.lineTo(MAP_SIZE, y); }
+            ctx.stroke();
+
+            // Black Holes
+            blackHoles.forEach(bh => {
+                ctx.beginPath();
+                ctx.arc(bh.x, bh.y, bh.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#000';
+                ctx.fill();
+                ctx.strokeStyle = '#a855f7';
+                ctx.lineWidth = 5;
+                ctx.stroke();
+                ctx.font = '30px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🌀', bh.x, bh.y);
+            });
+
+            // Border
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(0, 0, MAP_SIZE, MAP_SIZE);
+
+            // Entities
+            let allToDraw = [...entities, { type: 'player', ...player }];
+
+            allToDraw.forEach(e => {
+                if (e.hidden && e.type !== 'player') return;
+
+                let def = e.type === 'player' ? TIERS[e.tierIdx] : (e.type === 'bot' ? TIERS[e.tierIdx] : e);
+                let x = e.x, y = e.y, r = e.radius || def.radius;
+                let emoji = def.emoji || e.emoji;
+
+                ctx.save();
+                ctx.translate(x, y);
+
+                if (e.hidden) ctx.globalAlpha = 0.5;
+
+                ctx.font = `${r * 1.5}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+
+                ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                ctx.shadowBlur = 10;
+                ctx.fillText(emoji, 0, 0);
+                ctx.shadowBlur = 0;
+
+                // Name tag
+                if ((e.type === 'player' || e.type === 'bot') && !e.hidden) {
+                    ctx.fillStyle = 'white';
+                    ctx.font = '12px Arial';
+                    const label = e.type === 'player' ?
+                        (gameSettings.language === 'ar' ? 'أنت' : 'You') :
+                        (gameSettings.language === 'ar' ? def.nameAr : def.name);
+                    ctx.fillText(label, 0, -r - 5);
+                }
+
+                ctx.restore();
+            });
+
+            // Bushes
+            bushes.forEach(b => {
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(21, 128, 61, 0.4)';
+                ctx.fill();
+                ctx.font = '40px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🌿', b.x - 20, b.y + 10);
+                ctx.fillText('🌿', b.x + 10, b.y - 10);
+            });
+
+            // Particles
+            particles.forEach(p => {
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            ctx.restore();
+        }
+
+        function loop() {
+            if (!gameActive) return;
+
+            let now = performance.now();
+            let dt = (now - lastTime) / 1000;
+            lastTime = now;
+
+            update(dt);
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        // === INPUT ===
+        document.addEventListener('mousemove', e => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        // Touch support (General)
+        document.addEventListener('touchmove', e => {
+            if (e.touches.length > 0 && gameSettings.controlMode === 'mouse') {
+                mouseX = e.touches[0].clientX;
+                mouseY = e.touches[0].clientY;
+            }
+        }, { passive: true });
+
+        // Joystick Logic
+        const joystickZone = document.getElementById('joystickZone');
+        const joystickKnob = document.getElementById('joystickKnob');
+
+        joystickZone.addEventListener('touchstart', (e) => {
+            joystick.active = true;
+            updateJoystick(e.touches[0]);
+        }, { passive: false });
+
+        joystickZone.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (joystick.active) updateJoystick(e.touches[0]);
+        }, { passive: false });
+
+        joystickZone.addEventListener('touchend', (e) => {
+            joystick.active = false;
+            joystick.dx = 0;
+            joystick.dy = 0;
+            joystickKnob.style.transform = `translate(-50%, -50%)`;
+        });
+
+        function updateJoystick(touch) {
+            const rect = joystickZone.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            let dx = touch.clientX - centerX;
+            let dy = touch.clientY - centerY;
+            let dist = Math.sqrt(dx * dx + dy * dy);
+            let maxDist = rect.width / 2 - 20;
+
+            if (dist > maxDist) {
+                dx = (dx / dist) * maxDist;
+                dy = (dy / dist) * maxDist;
+            }
+
+            joystickKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+
+            // Normalize for speed
+            joystick.dx = dx / maxDist;
+            joystick.dy = dy / maxDist;
+        }
+
+
+        // === MENU EVENT LISTENERS ===
+        function playClick() { SoundManager.playClick(); }
+
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', playClick);
+        });
+
+        document.getElementById('singlePlayerBtn').addEventListener('click', startGame);
+
+        document.getElementById('settingsBtn').addEventListener('click', () => {
+            document.getElementById('settingsPanel').style.display = 'flex';
+        });
+
+        document.getElementById('cancelSettingsBtn').addEventListener('click', () => {
+            document.getElementById('settingsPanel').style.display = 'none';
+            applySettings(); // Reset
+        });
+
+        document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+            gameSettings.volume = parseInt(document.getElementById('volumeSlider').value);
+            saveSettings();
+            applySettings();
+            document.getElementById('settingsPanel').style.display = 'none';
+        });
+
+        // Controls Toggle
+        document.getElementById('ctrlMouse').addEventListener('click', () => {
+            gameSettings.controlMode = 'mouse';
+            document.getElementById('ctrlMouse').classList.add('active');
+            document.getElementById('ctrlJoystick').classList.remove('active');
+        });
+
+        document.getElementById('ctrlJoystick').addEventListener('click', () => {
+            gameSettings.controlMode = 'joystick';
+            document.getElementById('ctrlJoystick').classList.add('active');
+            document.getElementById('ctrlMouse').classList.remove('active');
+        });
+
+        document.getElementById('arabicLang').addEventListener('click', () => {
+            gameSettings.language = 'ar';
+            document.getElementById('arabicLang').classList.add('active');
+            document.getElementById('englishLang').classList.remove('active');
+            updateAllTexts();
+            document.body.classList.remove('en');
+            document.documentElement.lang = 'ar';
+            document.documentElement.dir = 'rtl';
+        });
+
+        document.getElementById('englishLang').addEventListener('click', () => {
+            gameSettings.language = 'en';
+            document.getElementById('englishLang').classList.add('active');
+            document.getElementById('arabicLang').classList.remove('active');
+            updateAllTexts();
+            document.body.classList.add('en');
+            document.documentElement.lang = 'en';
+            document.documentElement.dir = 'ltr';
+        });
+
+        document.getElementById('volumeSlider').addEventListener('input', (e) => {
+            document.getElementById('volumeValue').textContent = e.target.value + '%';
+        });
+
+        document.getElementById('exitBtn').addEventListener('click', () => {
+            const msg = gameSettings.language === 'ar' ? 'هل تريد الخروج من اللعبة؟' : 'Do you want to exit the game?';
+            if (confirm(msg)) {
+                const thankMsg = gameSettings.language === 'ar' ?
+                    'شكراً للعب! يمكنك إغلاق هذه النافذة.' :
+                    'Thanks for playing! You can close this window.';
+                document.body.innerHTML = `<div style="display:flex;justify-content:center;align-items:center;height:100vh;font-size:2rem;color:white;background:#0a0a0f;font-family:inherit">${thankMsg}</div>`;
+                // Try to close if possible, but fallback to overlay
+                try { window.close(); } catch (e) { }
+            }
+        });
+
+        document.getElementById('fullscreenBtn').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.log(`Error attempting to enable full-screen mode: ${err.message}`);
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        });
+
+        // Game buttons
+        document.getElementById('backToMenuInGame').addEventListener('click', backToMenu);
+        document.getElementById('respawnBtn').addEventListener('click', () => {
+            if (isMultiplayer && socket) {
+                socket.emit('respawn');
+                document.getElementById('gameOver').style.display = 'none';
+            } else {
+                startGame();
+            }
+        });
+        document.getElementById('backMenuBtn').addEventListener('click', () => {
+            if (isMultiplayer && socket) {
+                socket.emit('leaveRoom');
+                socket.disconnect();
+                socket = null;
+                isMultiplayer = false;
+            }
+            backToMenu();
+        });
+
+        // === MULTIPLAYER SYSTEM ===
+        let socket = null;
+        let isMultiplayer = false;
+        let currentRoomId = null;
+        let myPlayerId = null;
+        let remotePlayers = new Map();
+        let serverFood = [];
+        let serverBlackHoles = [];
+        let serverBushes = [];
+        let connectionMode = 'lan';
+
+        // Multiplayer Panel Events
+        document.getElementById('multiPlayerBtn').addEventListener('click', () => {
+            document.getElementById('multiplayerPanel').style.display = 'flex';
+            updateAllTexts();
+        });
+
+        document.getElementById('backFromMultiplayer').addEventListener('click', () => {
+            if (socket) {
+                socket.disconnect();
+                socket = null;
+            }
+            document.getElementById('multiplayerPanel').style.display = 'none';
+            document.getElementById('lobbyInfo').style.display = 'none';
+            document.getElementById('roomsList').style.display = 'none';
+            document.getElementById('roomControls').style.display = 'block';
+        });
+
+        document.getElementById('lanModeBtn').addEventListener('click', () => {
+            connectionMode = 'lan';
+            document.getElementById('lanModeBtn').classList.add('active');
+            document.getElementById('onlineModeBtn').classList.remove('active');
+        });
+
+        document.getElementById('onlineModeBtn').addEventListener('click', () => {
+            connectionMode = 'online';
+            document.getElementById('onlineModeBtn').classList.add('active');
+            document.getElementById('lanModeBtn').classList.remove('active');
+        });
+
+        function showConnectionStatus(message, isError = false) {
+            const statusEl = document.getElementById('connectionStatus');
+            statusEl.style.display = 'block';
+            statusEl.style.background = isError ? 'rgba(239,68,68,0.3)' : 'rgba(16,185,129,0.3)';
+            statusEl.style.color = isError ? '#ef4444' : '#10b981';
+            statusEl.textContent = message;
+        }
+
+        function connectToServer() {
+            const serverAddress = document.getElementById('serverAddressInput').value.trim();
+            const protocol = serverAddress.startsWith('https') ? 'https' : 'http';
+            const cleanAddress = serverAddress.replace(/^https?:\/\//, '');
+            const url = `${protocol}://${cleanAddress}`;
+
+            showConnectionStatus(gameSettings.language === 'ar' ? 'جاري الاتصال...' : 'Connecting...');
+
+            try {
+                socket = io(url, {
+                    transports: ['websocket', 'polling'],
+                    timeout: 5000
+                });
+
+                socket.on('connect', () => {
+                    showConnectionStatus(gameSettings.language === 'ar' ? '✅ متصل!' : '✅ Connected!');
+                    console.log('Connected to server:', socket.id);
+                });
+
+                socket.on('connect_error', (err) => {
+                    showConnectionStatus(gameSettings.language === 'ar' ? '❌ فشل الاتصال' : '❌ Connection failed', true);
+                    console.error('Connection error:', err);
+                });
+
+                socket.on('gameState', handleGameState);
+                socket.on('playerJoined', handlePlayerJoined);
+                socket.on('playerLeft', handlePlayerLeft);
+                socket.on('died', handleDied);
+
+                return true;
+            } catch (e) {
+                showConnectionStatus(gameSettings.language === 'ar' ? '❌ خطأ في الاتصال' : '❌ Connection error', true);
+                return false;
+            }
+        }
+
+        // Quick Play - Join first available public room
+        document.getElementById('quickPlayBtn').addEventListener('click', () => {
+            const playerName = document.getElementById('playerNameInput').value.trim() || 'Player';
+
+            if (!socket || !socket.connected) {
+                if (!connectToServer()) return;
+            }
+
+            setTimeout(() => {
+                if (!socket || !socket.connected) {
+                    showConnectionStatus(gameSettings.language === 'ar' ? '❌ تعذر الاتصال' : '❌ Cannot connect', true);
+                    return;
+                }
+
+                showConnectionStatus(gameSettings.language === 'ar' ? '🔍 البحث عن غرفة...' : '🔍 Finding room...');
+
+                socket.emit('getRooms', (rooms) => {
+                    if (rooms.length === 0) {
+                        showConnectionStatus(gameSettings.language === 'ar' ? 'لا توجد غرف - جاري إنشاء واحدة...' : 'No rooms - creating one...', false);
+                        // Create a new room if none exist
+                        socket.emit('createRoom', {
+                            roomName: `${playerName}'s Game`,
+                            playerName: playerName,
+                            isLAN: false
+                        }, (response) => {
+                            if (response.success) {
+                                currentRoomId = response.roomId;
+                                myPlayerId = response.player.id;
+                                startMultiplayerGame();
+                            }
+                        });
+                        return;
+                    }
+
+                    // Find a room with space (prefer public rooms)
+                    const availableRoom = rooms.find(r => r.playerCount < r.maxPlayers);
+                    if (availableRoom) {
+                        socket.emit('joinRoom', { roomId: availableRoom.id, playerName }, (response) => {
+                            if (response.success) {
+                                currentRoomId = response.roomId;
+                                myPlayerId = response.player.id;
+                                serverFood = response.state.food;
+                                serverBlackHoles = response.state.blackHoles;
+                                serverBushes = response.state.bushes;
+                                showConnectionStatus(gameSettings.language === 'ar' ? '✅ انضممت!' : '✅ Joined!');
+                                startMultiplayerGame();
+                            } else {
+                                showConnectionStatus(response.error || 'Failed', true);
+                            }
+                        });
+                    } else {
+                        showConnectionStatus(gameSettings.language === 'ar' ? 'جميع الغرف ممتلئة' : 'All rooms full', true);
+                    }
+                });
+            }, 500);
+        });
+
+        document.getElementById('createRoomBtn').addEventListener('click', () => {
+            const playerName = document.getElementById('playerNameInput').value.trim() || 'Player';
+
+            if (!socket || !socket.connected) {
+                if (!connectToServer()) return;
+            }
+
+            setTimeout(() => {
+                if (!socket.connected) {
+                    showConnectionStatus(gameSettings.language === 'ar' ? '❌ تعذر الاتصال' : '❌ Cannot connect', true);
+                    return;
+                }
+
+                socket.emit('createRoom', {
+                    roomName: `${playerName}'s Room`,
+                    playerName: playerName,
+                    isLAN: connectionMode === 'lan'
+                }, (response) => {
+                    if (response.success) {
+                        currentRoomId = response.roomId;
+                        myPlayerId = response.player.id;
+                        showLobby(response.roomId, [response.player], response.serverIP);
+                    } else {
+                        showConnectionStatus(response.error || 'Failed', true);
+                    }
+                });
+            }, 500);
+        });
+
+        document.getElementById('joinRoomBtn').addEventListener('click', () => {
+            const playerName = document.getElementById('playerNameInput').value.trim() || 'Player';
+
+            if (!socket || !socket.connected) {
+                if (!connectToServer()) return;
+            }
+
+            setTimeout(() => {
+                if (!socket.connected) {
+                    showConnectionStatus(gameSettings.language === 'ar' ? '❌ تعذر الاتصال' : '❌ Cannot connect', true);
+                    return;
+                }
+
+                socket.emit('getRooms', (rooms) => {
+                    if (rooms.length === 0) {
+                        showConnectionStatus(gameSettings.language === 'ar' ? 'لا توجد غرف متاحة' : 'No rooms available', true);
+                        return;
+                    }
+
+                    document.getElementById('roomsList').style.display = 'block';
+                    document.getElementById('roomsListContent').innerHTML = rooms.map(room => `
+                        <div style="padding:12px; margin:8px 0; background:rgba(59,130,246,0.2); border-radius:10px; cursor:pointer; border:1px solid rgba(59,130,246,0.3);"
+                             onclick="joinRoom('${room.id}', '${playerName}')">
+                            <strong>${room.name}</strong>
+                            <span style="float:left; color:#9ca3af;">${room.playerCount}/${room.maxPlayers} 👥</span>
+                        </div>
+                    `).join('');
+                });
+            }, 500);
+        });
+
+        window.joinRoom = function (roomId, playerName) {
+            socket.emit('joinRoom', { roomId, playerName }, (response) => {
+                if (response.success) {
+                    currentRoomId = response.roomId;
+                    myPlayerId = response.player.id;
+                    serverFood = response.state.food;
+                    serverBlackHoles = response.state.blackHoles;
+                    serverBushes = response.state.bushes;
+                    showLobby(response.roomId, response.state.players);
+                } else {
+                    showConnectionStatus(response.error || 'Failed to join', true);
+                }
+            });
+        };
+
+        function showLobby(roomId, players, serverIP) {
+            document.getElementById('roomControls').style.display = 'none';
+            document.getElementById('roomsList').style.display = 'none';
+            document.getElementById('lobbyInfo').style.display = 'block';
+
+            const roomIdText = gameSettings.language === 'ar' ? `معرف الغرفة: ${roomId}` : `Room ID: ${roomId}`;
+            const ipText = serverIP ? `<br><span style="color:#9ca3af; font-size:0.9rem;">IP: ${serverIP}:3000</span>` : '';
+            document.getElementById('roomIdDisplay').innerHTML = roomIdText + ipText;
+
+            updatePlayersList(players);
+        }
+
+        function updatePlayersList(players) {
+            const listHtml = players.map(p => `
+                <div style="padding:8px; margin:4px 0; background:rgba(255,255,255,0.1); border-radius:8px;">
+                    ${TIERS[p.tierIdx].emoji} ${p.name} ${p.id === myPlayerId ? '(أنت)' : ''}
+                </div>
+            `).join('');
+            document.getElementById('playersList').innerHTML = listHtml;
+        }
+
+        document.getElementById('startGameBtn').addEventListener('click', () => {
+            startMultiplayerGame();
+        });
+
+        function startMultiplayerGame() {
+            isMultiplayer = true;
+            document.getElementById('multiplayerPanel').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('gameContainer').style.display = 'block';
+            document.getElementById('gameOver').style.display = 'none';
+
+            if (SoundManager.ctx === null) SoundManager.init();
+
+            player = { x: MAP_SIZE / 2, y: MAP_SIZE / 2, tierIdx: 0, xp: 0, score: 0, vx: 0, vy: 0, hidden: false };
+            entities = [];
+            particles = [];
+            blackHoles = serverBlackHoles;
+            bushes = serverBushes;
+            remotePlayers.clear();
+
+            applySettings();
+            updateGameUI();
+            gameActive = true;
+            lastTime = performance.now();
+            requestAnimationFrame(multiplayerLoop);
+        }
+
+        function handleGameState(state) {
+            if (!isMultiplayer || !gameActive) return;
+
+            serverFood = state.food;
+            serverBlackHoles = state.blackHoles;
+            serverBushes = state.bushes;
+
+            remotePlayers.clear();
+            for (const p of state.players) {
+                if (p.id === myPlayerId) {
+                    player.x = p.x;
+                    player.y = p.y;
+                    player.tierIdx = p.tierIdx;
+                    player.xp = p.xp;
+                    player.score = p.score;
+                    player.hidden = p.hidden;
+                } else {
+                    remotePlayers.set(p.id, p);
+                }
+            }
+
+            updateGameUI();
+        }
+
+        function handlePlayerJoined(data) {
+            console.log('Player joined:', data.player.name);
+        }
+
+        function handlePlayerLeft(data) {
+            remotePlayers.delete(data.playerId);
+        }
+
+        function handleDied(data) {
+            SoundManager.playDie();
+            gameActive = false;
+            document.getElementById('gameOver').style.display = 'flex';
+
+            const killerName = gameSettings.language === 'ar' ? data.killerTier.nameAr : data.killerTier.name;
+            document.getElementById('killerName').textContent = data.killerTier.emoji + ' ' + data.killerName;
+
+            const playerTier = TIERS[player.tierIdx];
+            const stageName = gameSettings.language === 'ar' ? playerTier.nameAr : playerTier.name;
+            document.getElementById('finalStage').textContent = playerTier.emoji + ' ' + stageName;
+            document.getElementById('finalScore').textContent = player.score;
+        }
+
+        function multiplayerLoop() {
+            if (!gameActive || !isMultiplayer) return;
+
+            let now = performance.now();
+            let dt = (now - lastTime) / 1000;
+            lastTime = now;
+
+            // Send input to server
+            if (socket && socket.connected) {
+                let targetX, targetY;
+                if (gameSettings.controlMode === 'joystick' && joystick.active) {
+                    targetX = player.x + joystick.dx * 500;
+                    targetY = player.y + joystick.dy * 500;
+                } else {
+                    const worldX = camera.x + (mouseX - width / 2) / camera.zoom;
+                    const worldY = camera.y + (mouseY - height / 2) / camera.zoom;
+                    targetX = worldX;
+                    targetY = worldY;
+                }
+                socket.emit('input', { targetX, targetY });
+            }
+
+            // Camera
+            let targetZoom = 1.5 - (player.tierIdx * 0.2);
+            camera.zoom += (targetZoom - camera.zoom) * 0.1;
+            camera.x = player.x;
+            camera.y = player.y;
+
+            // Update particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.life -= dt * 2;
+                p.x += p.vx * dt * 60;
+                p.y += p.vy * dt * 60;
+                if (p.life <= 0) particles.splice(i, 1);
+            }
+
+            drawMultiplayer();
+            requestAnimationFrame(multiplayerLoop);
+        }
+
+        function drawMultiplayer() {
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.save();
+            ctx.translate(width / 2, height / 2);
+            ctx.scale(camera.zoom, camera.zoom);
+            ctx.translate(-camera.x, -camera.y);
+
+            // Grid
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0; x <= MAP_SIZE; x += 100) { ctx.moveTo(x, 0); ctx.lineTo(x, MAP_SIZE); }
+            for (let y = 0; y <= MAP_SIZE; y += 100) { ctx.moveTo(0, y); ctx.lineTo(MAP_SIZE, y); }
+            ctx.stroke();
+
+            // Black Holes
+            serverBlackHoles.forEach(bh => {
+                ctx.beginPath();
+                ctx.arc(bh.x, bh.y, bh.radius, 0, Math.PI * 2);
+                ctx.fillStyle = '#000';
+                ctx.fill();
+                ctx.strokeStyle = '#a855f7';
+                ctx.lineWidth = 5;
+                ctx.stroke();
+                ctx.font = '30px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🌀', bh.x, bh.y);
+            });
+
+            // Border
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 10;
+            ctx.strokeRect(0, 0, MAP_SIZE, MAP_SIZE);
+
+            // Food
+            serverFood.forEach(f => {
+                ctx.font = `${f.radius * 3}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(f.emoji, f.x, f.y);
+            });
+
+            // Remote Players
+            remotePlayers.forEach(p => {
+                if (p.hidden) return;
+                const tier = TIERS[p.tierIdx];
+                ctx.font = `${tier.radius * 1.5}px Arial`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = 'rgba(0,0,0,0.5)';
+                ctx.shadowBlur = 10;
+                ctx.fillText(tier.emoji, p.x, p.y);
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = 'white';
+                ctx.font = '14px Arial';
+                ctx.fillText(p.name, p.x, p.y - tier.radius - 10);
+            });
+
+            // Local Player
+            const playerTier = TIERS[player.tierIdx];
+            ctx.save();
+            ctx.translate(player.x, player.y);
+            if (player.hidden) ctx.globalAlpha = 0.5;
+            ctx.font = `${playerTier.radius * 1.5}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.shadowColor = 'rgba(0,0,0,0.5)';
+            ctx.shadowBlur = 10;
+            ctx.fillText(playerTier.emoji, 0, 0);
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#10b981';
+            ctx.font = '14px Arial';
+            ctx.fillText(gameSettings.language === 'ar' ? 'أنت' : 'You', 0, -playerTier.radius - 10);
+            ctx.restore();
+
+            // Bushes
+            serverBushes.forEach(b => {
+                ctx.beginPath();
+                ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(21, 128, 61, 0.4)';
+                ctx.fill();
+                ctx.font = '40px Arial';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🌿', b.x - 20, b.y + 10);
+                ctx.fillText('🌿', b.x + 10, b.y - 10);
+            });
+
+            // Particles
+            particles.forEach(p => {
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1;
+
+            ctx.restore();
+        }
+
+        // === INITIALIZE ===
+        loadSettings();
+        console.log('Apex Evo v2.0 with Multiplayer loaded successfully!');
+    </script>
+</body>
+
+</html>

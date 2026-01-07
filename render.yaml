@@ -1,0 +1,11 @@
+# Render.com deployment configuration
+services:
+  - type: web
+    name: apex-evo-server
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
